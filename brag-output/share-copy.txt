@@ -1,0 +1,4 @@
+Where does the fallback go? In Kurapika, you can trace a call, open the evidence behind it, and leave the next engineer a precise review question. A 20-second walkthrough for anyone learning a codebase or reviewing it for security.
+
+Try Assessments → Explore example on the node_version branch.
+https://github.com/0xdhanesh/Kurapika/tree/node_version

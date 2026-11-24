@@ -1,4 +1,5 @@
 import './icons.js'
+import { entryFunctions } from './assessment-entry.js'
 import { bindTheme, downloadFile, renderDiagram } from './diagram.js'
 import { bindViewport } from './viewport.js'
 import { attachInspector } from './inspect.js'
@@ -145,9 +146,60 @@ function syncFocus() {
   } finally { syncingFocus = false }
 }
 
+let findInitialEntry = true
+let entryChoices = []
+
+function listEntryChoices() {
+  const query = $('entry-search').value.trim().toLowerCase()
+  const select = $('entry-id')
+  select.replaceChildren()
+  for (const node of entryChoices) {
+    const label = node.symbol + ' · ' + node.id + (node.locations.length ? ' · ' + node.locations[0].file : '')
+    if (query && !label.toLowerCase().includes(query)) continue
+    select.add(new Option(label, node.id))
+    if (select.length === 100) break
+  }
+  $('load-entry').disabled = !select.length
+}
+
+function prepareEntry(automatic) {
+  const { candidates, reason } = entryFunctions(graph)
+  const functions = candidates.length ? candidates : [...graph.nodes.values()].filter(n => n.kind === 'function')
+  $('choose-entry').hidden = !functions.length
+  $('entry-picker').hidden = true
+  if (!functions.length) return
+  findInitialEntry = false
+  if (automatic && candidates.length === 1) {
+    selection = { table: 'nodes', id: candidates[0].id }
+    return
+  }
+  entryChoices = functions
+  $('entry-reason').textContent = candidates.length ? reason : 'No clear entry in this graph. Choose a starting function.'
+  $('entry-search-label').hidden = functions.length <= 100
+  $('entry-search').value = ''
+  listEntryChoices()
+  $('entry-picker').hidden = false
+}
+
+$('entry-search').oninput = listEntryChoices
+$('choose-entry').onclick = () => { stopPlayback(); prepareEntry(false); $('entry-id').focus() }
+$('load-entry').onclick = () => {
+  const id = $('entry-id').value
+  if (!graph.nodes.has(id)) return
+  clearFilters()
+  resetArea()
+  selection = { table: 'nodes', id }
+  $('entry-picker').hidden = true
+  populateSubjects()
+  showSubject()
+  drawGraph()
+}
+$('entry-overview').onclick = () => { $('entry-picker').hidden = true; choose(null) }
+
 function choose(next) {
   if (!graph || (next && !graph[next.table].has(next.id))) return
   if (selection?.id === next?.id && selection?.table === next?.table) return
+  $('entry-picker').hidden = true
   const isolated = $('filter-isolate').checked
   selection = next
   if (!selection) $('filter-isolate').checked = false
@@ -237,6 +289,8 @@ function displayStep(event) {
     selection = null
     $('filter-isolate').checked = false
   }
+  if (findInitialEntry || !$('entry-picker').hidden) prepareEntry(findInitialEntry)
+  else $('choose-entry').hidden = !Array.from(graph.nodes.values()).some(node => node.kind === 'function')
   const count = cursor.count
   $('step').max = count
   $('step').value = step
@@ -298,11 +352,14 @@ async function openRun(repository, runId) {
   cursor = stageCursor(current)
   reviews.load(repository, records)
   selection = null
+  findInitialEntry = true
+  entryChoices = []
   clearFilters()
   $('subject-find').value = ''
   history.replaceState(null, '', assessmentURL(run))
   $('empty-library').hidden = true
   $('assessment-content').hidden = false
+  for (const button of document.querySelectorAll('.assessment-tools button')) button.disabled = false
   await setStep(current.eventCount ? 0 : cursor.count)
 }
 
@@ -417,5 +474,25 @@ function filename(extension) {
 $('export-svg').onclick = () => downloadFile(filename('.svg'), svg, 'image/svg+xml')
 $('export-mmd').onclick = () => downloadFile(filename('.mmd'), exportMermaid(view, compiled, reviews.latest), 'text/plain')
 bindTheme(() => { if (run) drawGraph() })
+// Popovers live above the graph, anchored to their toolbar button even after a resize.
+function positionPanel(panel) {
+  const trigger = document.getElementById(panel.getAttribute('aria-labelledby'))
+  const rect = trigger.getBoundingClientRect()
+  const top = Math.max(8, rect.bottom + 6)
+  panel.style.top = top + 'px'
+  panel.style.right = Math.max(8, Math.min(innerWidth - rect.right, innerWidth - panel.offsetWidth - 8)) + 'px'
+  panel.style.maxHeight = Math.max(96, innerHeight - top - 12) + 'px'
+}
+for (const panel of document.querySelectorAll('.tool-panel')) {
+  panel.addEventListener('toggle', () => {
+    if (panel.matches(':popover-open')) positionPanel(panel)
+  })
+}
+function positionOpenPanel() {
+  const panel = document.querySelector('.tool-panel:popover-open')
+  if (panel) positionPanel(panel)
+}
+window.addEventListener('resize', positionOpenPanel)
+window.addEventListener('scroll', positionOpenPanel, { passive: true })
 const query = new URLSearchParams(location.search)
 loadLibrary({ repository: query.get('repository'), runId: query.get('run') }).catch(errorNotice)

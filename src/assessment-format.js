@@ -73,6 +73,10 @@ function subject(input, table, catalog) {
     evidence: evidenceRefs(input.evidence, catalog),
     validations: list(input.validations, 'validations').map(record => validation(record, catalog))
   }
+  if (table === 'nodes' && input.entry !== undefined) {
+    if (typeof input.entry !== 'boolean') throw Error('Node entry must be true or false.')
+    item.entry = input.entry
+  }
   if (table === 'chains') {
     item.members = ids(input.members, 'chain members')
     item.relationships = ids(input.relationships, 'chain relationships')

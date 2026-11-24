@@ -87,3 +87,9 @@ To update a run in progress, import it again with its original graph and event h
 Choose **Human review** on a node or chain, add source references or notes, choose **Reviewed**, **Disputed**, or **Needs investigation**, then click **Save review**. Each save appends a revision with the run, timeline step, and save time. Later runs show the latest decision for that repository and node or chain ID. **Review history** preserves earlier decisions, including after a function moves or is renamed. Imports and coverage calculations use a separate store for agent observations.
 
 **Export Mermaid** downloads the visible graph at the current step, including node source references and saved human notes as Kurapika annotation comments. **Export SVG** downloads the same graph as an image. Keep the original JSON for the full assessment, events, and evidence. Human review history lives in IndexedDB in the browser profile and site origin where it was recorded. Clearing the site's data removes it.
+
+## Open at an entry function
+
+Kurapika selects and focuses a single entry in the opening timeline snapshot. You can mark known function nodes with `"entry": true`. Without markers, Kurapika looks for conventional symbols such as `main` and `_start`, then for functions with no incoming calls from other nodes. These are inferences from the imported graph, so an incomplete call graph can yield several candidates.
+
+When several functions qualify, choose one and click **Load function**, or choose **Use overview**. If calls form a cycle with no clear entry, you can pick any function. **Entry function** reopens the chooser at the current timeline step. Expand **Inspector** for the selected function’s source and evidence. Use the buttons beside **Graph assessments** to open import, coverage, filters, timeline, inspector, or comparison over the graph. Click the same button again or press Escape to close the panel.

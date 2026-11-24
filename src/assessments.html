@@ -15,18 +15,20 @@
   <button id="theme-switch" aria-label="Dark theme" aria-pressed="false"><span class="moon"><i data-icon="moon"></i></span><span class="sun"><i data-icon="sun"></i></span></button>
 </div></header>
 <main class="assessment">
-  <section class="intro"><div><h1>Graph assessments</h1><p>Trace relationships, inspect evidence, and review changes across runs.</p></div>
+  <div class="assessment-heading"><h1>Graph assessments</h1>
+    <div class="assessment-tools" role="group" aria-label="Assessment tools"><button id="tool-import" popovertarget="tools-import">Import assessments</button>
+      <button id="tool-coverage" popovertarget="tools-coverage" disabled>Run coverage</button>
+      <button id="tool-filters" popovertarget="tools-filters" disabled>Graph filters</button>
+      <button id="tool-timeline" popovertarget="tools-timeline" disabled>Timeline</button>
+      <button id="tool-inspector" popovertarget="tools-inspector" disabled>Inspector</button>
+      <button id="tool-comparison" popovertarget="tools-comparison" disabled>Compare runs</button></div>
+  </div>
+  <section popover id="tools-import" class="tool-panel card import-panel" aria-labelledby="tool-import">
     <div class="actions"><button id="load-example">Explore example</button><button id="paste-open">Paste JSON</button><button id="import-json" class="primary"><i data-icon="file"></i>Import JSON</button>
     <input id="json-files" type="file" accept=".json,application/json" multiple hidden></div>
   </section>
-  <p role="status" id="import-progress" hidden>Indexing assessment data in this browser…</p><p id="import-error" class="import-error" role="alert" hidden></p>
-  <section class="empty-state card" id="empty-library" hidden><span class="tile"><i data-icon="network"></i></span><h2>Open your first assessment</h2>
-    <p>Import a JSON graph or explore two example runs to try tracing, replay, and review.</p>
-    <a href="./assessment-example.json" download>Download example JSON</a></section>
-  <div id="assessment-content" hidden>
-    <section class="card coverage" aria-labelledby="coverage-title">
+  <section popover id="tools-coverage" class="tool-panel card coverage" aria-labelledby="tool-coverage">
       <div class="scope-row">
-        <h2 id="coverage-title">Run coverage</h2>
         <label>Repository<select id="repository"></select></label>
         <label>Assessment run<select id="run"></select></label>
         <label>Compare with<select id="baseline"></select></label>
@@ -34,7 +36,7 @@
       </div>
       <dl class="metrics" id="metrics" aria-live="polite"></dl>
     </section>
-    <details class="card filters"><summary>Graph filters</summary>
+  <section popover id="tools-filters" class="tool-panel card filters" aria-labelledby="tool-filters">
       <div class="filter-grid">
         <label>Function or ID<input id="filter-symbol" type="search" placeholder="Search symbols"></label>
         <label>File<select id="filter-file"></select></label><label>Language<select id="filter-language"></select></label>
@@ -46,24 +48,14 @@
         <label><input type="checkbox" id="filter-isolate" disabled>Hide unrelated subgraphs</label>
         <button id="clear-filters" class="quiet">Clear filters</button>
       </div>
-    </details>
-    <div class="assessment-grid">
-      <section class="panel preview"><div class="panel-head"><div class="heading"><span class="tile"><i data-icon="network"></i></span><h2>Assessment graph</h2></div>
-        <div class="exports"><button id="export-mmd" disabled>Export Mermaid</button><button id="export-svg" disabled>Export SVG</button></div></div>
-        <div class="canvas"><div id="viewport"><div id="drawing"></div></div><div id="notice" role="status" hidden></div>
-          <div class="zoom"><button aria-label="Zoom out" id="minus"><i data-icon="minus"></i></button><output id="scale">100%</output><button aria-label="Zoom in" id="plus"><i data-icon="plus"></i></button><span></span><button id="fit" aria-label="Fit diagram"><i data-icon="fit"></i></button></div>
-        </div>
-        <div class="graph-foot"><label>Trace<select id="trace-mode"><option value="immediate">Immediate connections</option><option value="backward">Backward · upstream</option><option value="forward">Forward · downstream</option></select></label><button id="page-prev" hidden>Previous area</button><button id="page-next" hidden>Next area</button><span id="graph-count" role="status"></span></div>
-        <div class="preview-foot"><span id="hint">Select a node to inspect it</span><button id="overview" hidden>Back to overview</button></div>
-    <section class="timeline"><div class="section-heading"><h2>Assessment timeline</h2><output id="step-count"></output></div>
+    </section>
+  <section popover id="tools-timeline" class="tool-panel timeline" aria-labelledby="tool-timeline"><output id="step-count"></output>
       <div class="playback"><button id="play">Play</button><button id="previous-step" aria-label="Previous event">Previous</button>
         <input type="range" id="step" aria-label="Timeline position" min="0" value="0" step="1">
         <button id="next-step" aria-label="Next event">Next</button></div>
       <p id="event-summary" aria-live="polite"></p>
     </section>
-      </section>
-      <aside class="panel inspector" aria-labelledby="inspector-title">
-        <div class="panel-head"><h2 id="inspector-title">Inspector</h2></div>
+  <section popover id="tools-inspector" class="tool-panel card inspector" aria-labelledby="tool-inspector">
         <div class="inspector-body"><label id="subject-find-label" hidden>Find a node or chain<input id="subject-find" type="search"></label><label>Node or chain<select id="subject"></select></label>
           <p id="inspect-empty" class="muted">Select a node on the graph or choose a chain above.</p>
           <div id="subject-details" hidden>
@@ -82,11 +74,32 @@
             </section>
           </div>
         </div>
-      </aside>
-    </div>
-    <section class="card comparison"><h2>Run comparison</h2><p id="comparison-caption"></p>
+      </section>
+  <section popover id="tools-comparison" class="tool-panel card comparison" aria-labelledby="tool-comparison"><p id="comparison-caption"></p>
       <div id="diff-list" class="diff-list"></div>
     </section>
+  <p role="status" id="import-progress" hidden>Indexing assessment data in this browser…</p><p id="import-error" class="import-error" role="alert" hidden></p>
+  <section class="empty-state card" id="empty-library" hidden><span class="tile"><i data-icon="network"></i></span><h2>Open your first assessment</h2>
+    <p>Import a JSON graph or explore two example runs to try tracing, replay, and review.</p>
+    <a href="./assessment-example.json" download>Download example JSON</a></section>
+  <div id="assessment-content" hidden>
+    <div class="assessment-grid">
+      <section class="panel preview"><div class="panel-head"><div class="heading"><span class="tile"><i data-icon="network"></i></span><h2>Assessment graph</h2></div>
+        <div class="exports"><button id="choose-entry" hidden>Entry function</button><button id="export-mmd" disabled>Export Mermaid</button><button id="export-svg" disabled>Export SVG</button></div></div>
+        <div id="entry-picker" class="entry-picker" hidden>
+          <div class="entry-intro"><strong>Choose an entry function</strong>
+          <p id="entry-reason"></p></div><div class="entry-controls">
+          <label id="entry-search-label" hidden>Find a candidate<input id="entry-search" type="search"></label>
+          <label class="entry-function">Function<select id="entry-id"></select></label>
+          <button id="load-entry" class="primary">Load function</button><button id="entry-overview">Use overview</button></div>
+        </div>
+        <div class="canvas"><div id="viewport"><div id="drawing"></div></div><div id="notice" role="status" hidden></div>
+          <div class="zoom"><button aria-label="Zoom out" id="minus"><i data-icon="minus"></i></button><output id="scale">100%</output><button aria-label="Zoom in" id="plus"><i data-icon="plus"></i></button><span></span><button id="fit" aria-label="Fit diagram"><i data-icon="fit"></i></button></div>
+        </div>
+        <div class="graph-foot"><label>Trace<select id="trace-mode"><option value="immediate">Immediate connections</option><option value="backward">Backward · upstream</option><option value="forward">Forward · downstream</option></select></label><button id="page-prev" hidden>Previous area</button><button id="page-next" hidden>Next area</button><span id="graph-count" role="status"></span></div>
+        <div class="preview-foot"><span id="hint">Select a node to inspect it</span><button id="overview" hidden>Back to overview</button></div>
+      </section>
+    </div>
   </div>
   <footer><span><i data-icon="shield"></i>Local processing</span><a href="./assessment-example.json" download>Example JSON</a></footer>
 </main>

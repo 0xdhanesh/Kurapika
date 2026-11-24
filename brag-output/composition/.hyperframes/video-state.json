@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "historyId": "cd803db4-12d4-4cb8-9128-455d48c3d0c5",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "assets/gsap.min.js": {
+      "hash": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb",
+      "content": "/Users/dhanesh/.cache/hyperframes/history/cd803db4-12d4-4cb8-9128-455d48c3d0c5/blobs/92/92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+    },
+    "assets/select.ogg": {
+      "hash": "f703b6b1c62dae1c246a46d5c2442802588f68be2df4d17e0d65cf7e0dbfc826",
+      "content": "/Users/dhanesh/.cache/hyperframes/history/cd803db4-12d4-4cb8-9128-455d48c3d0c5/blobs/f7/f703b6b1c62dae1c246a46d5c2442802588f68be2df4d17e0d65cf7e0dbfc826"
+    },
+    "assets/workspace.png": {
+      "hash": "f0abb57647f2d9f41b16a9ddb7744f5c0548365679bc1307bf8692b61ed70fae",
+      "content": "/Users/dhanesh/.cache/hyperframes/history/cd803db4-12d4-4cb8-9128-455d48c3d0c5/blobs/f0/f0abb57647f2d9f41b16a9ddb7744f5c0548365679bc1307bf8692b61ed70fae"
+    },
+    "compositions/evidence.html": {
+      "hash": "a52270f750351d1e650933ef37559b37af3a6ce0e4d3040a90b1d15f83e22232",
+      "content": "/Users/dhanesh/.cache/hyperframes/history/cd803db4-12d4-4cb8-9128-455d48c3d0c5/blobs/a5/a52270f750351d1e650933ef37559b37af3a6ce0e4d3040a90b1d15f83e22232"
+    },
+    "compositions/question.html": {
+      "hash": "10efcb4a3e0cf5cefc3262da998a3177be894a5cbbc90f1c644f9837cf5adf8f",
+      "content": "/Users/dhanesh/.cache/hyperframes/history/cd803db4-12d4-4cb8-9128-455d48c3d0c5/blobs/10/10efcb4a3e0cf5cefc3262da998a3177be894a5cbbc90f1c644f9837cf5adf8f"
+    },
+    "compositions/review.html": {
+      "hash": "4d86655a1fba154cb9a53ef1eb8c50e8ada6358257802c78e0c1577cb971ab87",
+      "content": "/Users/dhanesh/.cache/hyperframes/history/cd803db4-12d4-4cb8-9128-455d48c3d0c5/blobs/4d/4d86655a1fba154cb9a53ef1eb8c50e8ada6358257802c78e0c1577cb971ab87"
+    },
+    "compositions/trace.html": {
+      "hash": "4acdd3bc55073af7463f4bd3e766f9b19f5d889981155c508d58ed2080075bb3",
+      "content": "/Users/dhanesh/.cache/hyperframes/history/cd803db4-12d4-4cb8-9128-455d48c3d0c5/blobs/4a/4acdd3bc55073af7463f4bd3e766f9b19f5d889981155c508d58ed2080075bb3"
+    },
+    "index.html": {
+      "hash": "012ff3b29d2978b460d650361f2cd4184b6783fa9081c363cf4a4924533ca740",
+      "content": "/Users/dhanesh/.cache/hyperframes/history/cd803db4-12d4-4cb8-9128-455d48c3d0c5/blobs/01/012ff3b29d2978b460d650361f2cd4184b6783fa9081c363cf4a4924533ca740"
+    },
+    "assets/logo.png": {
+      "hash": "3a965277695495e3943456184969dc3696658a8e1fdae0a46ddbc90ad078fa8e",
+      "content": "/Users/dhanesh/.cache/hyperframes/history/cd803db4-12d4-4cb8-9128-455d48c3d0c5/blobs/3a/3a965277695495e3943456184969dc3696658a8e1fdae0a46ddbc90ad078fa8e"
+    },
+    "assets/music.mp3": {
+      "hash": "5888d4bd2ba0119b87a94e502ae2cc401c08192945cc5e5c2f8e8a33aa47a0a1",
+      "content": "/Users/dhanesh/.cache/hyperframes/history/cd803db4-12d4-4cb8-9128-455d48c3d0c5/blobs/58/5888d4bd2ba0119b87a94e502ae2cc401c08192945cc5e5c2f8e8a33aa47a0a1"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "aabfd6bb-b854-4af3-a5d4-38ed3a414bf3"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "aabfd6bb-b854-4af3-a5d4-38ed3a414bf3",
+        "scope": "project",
+        "report": "/Users/dhanesh/Desktop/git_projects/Kurapika/brag-output/composition/.hyperframes/artifacts/checks/aabfd6bb-b854-4af3-a5d4-38ed3a414bf3.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1795548288097,
+        "contentHash": "5bee25d5b77f6d43c7080a990a67a92b480bf6fe80e557b6c37db66e84dea3a0",
+        "revision": null,
+        "inputFingerprint": "ef04f995173a4ba36e3baf7caf4a04e7e2ed09d33ded5a37196110f6e0d7e982",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "43e230b3-1b43-4c8b-b33e-f71601e6dba0",
+      "completedAt": 1795549168163,
+      "output": "/Users/dhanesh/Desktop/git_projects/Kurapika/brag-output/brag.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}
