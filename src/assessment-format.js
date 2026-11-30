@@ -73,6 +73,18 @@ function subject(input, table, catalog) {
     evidence: evidenceRefs(input.evidence, catalog),
     validations: list(input.validations, 'validations').map(record => validation(record, catalog))
   }
+  if (table === 'nodes' && input.analysisState !== undefined) {
+    if (!['not_started', 'in_progress', 'completed', 'blocked'].includes(input.analysisState)) throw Error('Unknown function analysis state.')
+    item.analysisState = input.analysisState
+  }
+  if (table === 'nodes' && input.completions !== undefined) {
+    item.completions = list(input.completions, 'completions').map(raw => {
+      const record = object(raw, 'completion')
+      return { agent: string(record.agent, 'completion agent'), result: string(record.result, 'completion result'),
+        receipt: record.receipt == null ? null : string(record.receipt, 'completion receipt'),
+        evidenceIds: evidenceRefs(record.evidenceIds, catalog) }
+    })
+  }
   if (table === 'nodes' && input.entry !== undefined) {
     if (typeof input.entry !== 'boolean') throw Error('Node entry must be true or false.')
     item.entry = input.entry
@@ -177,7 +189,19 @@ function normalizeRun(input, filename) {
       throw Error('Event ' + (i + 1) + ': ' + error.message)
     }
   })
-  return { repository, runId, at: timestamp(data.at), evidence: [...catalog.values()], initial, events }
+  const run = { repository, runId, at: timestamp(data.at), evidence: [...catalog.values()], initial, events }
+  if (data.indexHash !== undefined) run.indexHash = string(data.indexHash, 'index hash')
+  if (data.files !== undefined) {
+    const paths = new Set()
+    run.files = list(data.files, 'source inventory').map(raw => {
+      const file = object(raw, 'inventory file')
+      const path = string(file.path, 'inventory path')
+      if (paths.has(path)) throw Error('Duplicate inventory path "' + path + '".')
+      paths.add(path)
+      return { path, outcome: string(file.outcome, 'indexing outcome'), reason: string(file.reason ?? '', 'indexing reason', '') }
+    })
+  }
+  return run
 }
 
 export function parseAssessment(text, filename = 'graph') {
@@ -193,6 +217,8 @@ export function normalizeAssessment(input, filename) {
 
 export function snapshotAt(run, step = run.events.length) {
   const graph = emptyGraph()
+  graph.files = run.files
+  graph.indexHash = run.indexHash
   applyDelta(graph, run.initial)
   for (let i = 0; i < step; i++) applyDelta(graph, run.events[i])
   graph.evidence = new Map(run.evidence.map(item => [item.id, item]))

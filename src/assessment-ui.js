@@ -89,7 +89,7 @@ export function showCoverage(graph, baseline, table) {
   const cells = metrics.map(([key, title, explanation]) => {
     const cell = element('div')
     const term = element('dt', title)
-    term.title = explanation
+    term.title = key === 'analyzed' && graph.files && table === 'nodes' ? 'Indexed functions explicitly marked completed by Igris.' : explanation
     const number = element('dd', counts[key])
     if (before) {
       const delta = counts[key] - before[key]
@@ -102,18 +102,33 @@ export function showCoverage(graph, baseline, table) {
     return cell
   })
   $('metrics').replaceChildren(...cells)
-  $('function-coverage').hidden = table !== 'nodes'
-  if (table === 'nodes') showFunctionCoverage(graph)
 }
 
-function showFunctionCoverage(graph) {
+export function showFunctionCoverage(graph) {
+  const inventory = new Map(graph.files?.map(file => [file.path, file]))
+  const gaps = (graph.files ?? []).filter(file => file.outcome !== 'indexed').length
+  const scope = $('function-inventory')
+  scope.textContent = graph.files
+    ? countLabel(inventory.size, 'source file') + ' in the index · ' + countLabel(gaps, 'file') + ' with indexing gaps'
+    : 'Limited file inventory · showing files referenced by indexed functions.'
+  if (graph.indexHash) {
+    const index = element('details')
+    index.append(element('summary', 'Source index hash'), element('code', graph.indexHash))
+    scope.append(index)
+  }
   const { files, total, completed } = functionCoverage(graph)
   const select = $('function-file')
   const filter = $('function-incomplete')
   const keys = [...files.keys()].sort()
   const previous = select.value
   select.replaceChildren()
-  for (const file of keys) select.add(new Option(file || 'Source file unavailable', file))
+  for (const file of keys) {
+    const rows = files.get(file)
+    const outcome = inventory.get(file)?.outcome
+    const name = file || 'Source file unavailable'
+    select.add(new Option(name + ' · ' + rows.filter(row => row.complete).length + '/' + rows.length +
+      (outcome && outcome !== 'indexed' ? ' · ' + outcome : ''), file))
+  }
   if (files.has(previous)) select.value = previous
   select.disabled = !keys.length
   const percent = total ? ' (' + Math.round(100 * completed / total) + '%)' : ''
@@ -121,8 +136,18 @@ function showFunctionCoverage(graph) {
   function showFile() {
     const rows = files.get(select.value) ?? []
     const visible = filter.checked ? rows.filter(row => !row.complete) : rows
-    $('function-count').textContent = !total ? 'No indexed functions at this step.'
-      : !visible.length ? 'All functions in this file are complete.' : countLabel(visible.length, 'function') + ' shown'
+    const file = inventory.get(select.value)
+    const outcome = $('index-outcome')
+    outcome.replaceChildren()
+    if (file && file.outcome !== 'indexed') {
+      const title = file.outcome === 'partial' ? 'Partial function inventory' : 'Function inventory unknown'
+      outcome.append(element('strong', title + ' · ' + file.outcome))
+      if (file.reason) outcome.append(narrative(file.reason))
+    }
+    const done = rows.filter(row => row.complete).length
+    $('function-count').textContent = rows.length
+      ? rows.length + ' indexed · ' + done + ' completed · ' + (rows.length - done) + ' remaining'
+      : (file?.outcome === 'indexed' ? 'Indexed successfully · zero functions found.' : 'No indexed functions recorded.')
     const container = $('function-rows')
     container.replaceChildren()
     pagedList(container, visible, row => {
@@ -131,6 +156,17 @@ function showFunctionCoverage(graph) {
         ? loc.line + '–' + loc.endLine : String(loc.line)).join(', ')
       item.append(element('code', row.symbol), element('span', lines ? 'L' + lines : 'Lines unavailable'),
         element('strong', row.label))
+      for (const record of row.item.completions ?? []) {
+        const evidence = element('details')
+        evidence.append(element('summary', 'Completion · ' + record.agent), element('p', record.result))
+        if (record.receipt) evidence.append(element('p', 'Receipt · ' + record.receipt))
+        for (const id of record.evidenceIds) {
+          const citation = graph.evidence.get(id)
+          evidence.append(element('p', citation.label))
+          if (citation.detail) evidence.append(narrative(citation.detail))
+        }
+        item.append(evidence)
+      }
       container.append(item)
     })
   }

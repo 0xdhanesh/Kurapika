@@ -56,6 +56,7 @@ async function transaction(stores, mode, perform) {
 // extend a running assessment, and retrying an older compatible file is harmless.
 function containsRun(longer, shorter) {
   if (longer.at !== shorter.at || longer.events.length < shorter.events.length) return false
+  if (longer.indexHash !== shorter.indexHash || JSON.stringify(longer.files) !== JSON.stringify(shorter.files)) return false
   for (const table of ['nodes', 'relationships', 'chains']) {
     const rows = longer.initial[table]
     const other = shorter.initial[table]
@@ -125,8 +126,8 @@ async function writePages(tx, run) {
   const store = tx.objectStore('eventPages')
   const key = [run.repository, run.runId]
   const initial = await packRows(store, run.initial, tables, [...key, 'initial'])
-  const { evidence } = await packRows(store, run, ['evidence'], key)
-  const index = { ...run, initial, evidence, paged: true }
+  const metadata = await packRows(store, run, run.files ? ['evidence', 'files'] : ['evidence'], key)
+  const index = { ...metadata, initial, paged: true }
   if (!needsEventPages(run.events)) return index
   for (let i = 0; i < run.events.length; i += eventPageSize) {
     const page = []
@@ -158,7 +159,7 @@ async function unpackIndex(tx, run) {
   if (!run?.paged) return run
   const store = tx.objectStore('eventPages')
   const key = [run.repository, run.runId]
-  const index = await unpackRows(store, run, ['evidence'], key)
+  const index = await unpackRows(store, run, run.files ? ['evidence', 'files'] : ['evidence'], key)
   index.initial = await unpackRows(store, run.initial, tables, [...key, 'initial'])
   return index
 }

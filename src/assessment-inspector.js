@@ -1,4 +1,4 @@
-import { isIndependent, sourceLabel } from './assessment-graph.js'
+import { isIndependent, sourceLabel, functionState, stateLabels } from './assessment-graph.js'
 import { element, narrative, pagedList } from './assessment-ui.js'
 
 function externalLink(label, url) {
@@ -12,7 +12,9 @@ function externalLink(label, url) {
 export function inspectSubject(graph, selection, catalog, onSelect) {
   const item = graph[selection.table].get(selection.id)
   const identity = document.getElementById('subject-identity')
-  identity.replaceChildren(element('h3', item.symbol), element('p', [item.kind, item.id, 'Analysis status · ' + item.status].join(' · ')))
+  const state = item.kind === 'function' && (graph.files || item.analysisState)
+    ? stateLabels[functionState(item, graph.files)] : item.status
+  identity.replaceChildren(element('h3', item.symbol), element('p', [item.kind, item.id, 'Analysis status · ' + state].join(' · ')))
   const details = document.getElementById('analysis-details')
   details.replaceChildren()
   const cited = new Map()
@@ -74,6 +76,11 @@ export function inspectSubject(graph, selection, catalog, onSelect) {
   if (attribution) analysis.append(element('p', attribution, 'muted'))
   analysis.append(narrative(item.summary || 'No summary recorded.'))
   refs(analysis, item.evidence)
+  for (const completion of item.completions ?? []) {
+    const row = element('p', [completion.agent, completion.result, completion.receipt].filter(Boolean).join(' · '))
+    refs(row, completion.evidenceIds)
+    analysis.append(row)
+  }
   const sources = section('Source locations')
   for (const loc of item.locations) {
     const line = element('p')

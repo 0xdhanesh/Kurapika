@@ -10,16 +10,26 @@ function hasAnalysis(item) {
     ['analyzed', 'validated'].includes(item.status))
 }
 
+export function functionState(item, inventory) {
+  if (item.analysisState) return item.analysisState
+  if (item.status === 'blocked' || item.status === 'in_progress') return item.status
+  if (inventory) return 'not_started'
+  return hasAnalysis(item) ? 'completed' : 'not_started'
+}
+
+export const stateLabels = { blocked: 'Blocked', in_progress: 'In progress',
+  completed: 'Analysis completed', not_started: 'No recorded analysis' }
+
 export function functionCoverage(graph) {
-  const files = new Map()
+  const files = new Map(graph.files?.map(file => [file.path, []]))
   let total = 0, completed = 0
   for (const item of graph.nodes.values()) {
     if (item.kind !== 'function') continue
     total++
-    const complete = !['blocked', 'in_progress'].includes(item.status) && hasAnalysis(item)
+    const state = functionState(item, graph.files)
+    const complete = state === 'completed'
     if (complete) completed++
-    const label = item.status === 'blocked' ? 'Blocked' : item.status === 'in_progress' ? 'In progress'
-      : complete ? 'Analysis completed' : 'No recorded analysis'
+    const label = stateLabels[state]
     const byFile = new Map()
     for (const loc of item.locations) {
       if (!byFile.has(loc.file)) byFile.set(loc.file, [])
@@ -29,7 +39,7 @@ export function functionCoverage(graph) {
     for (const [file, ranges] of byFile) {
       ranges.sort((a, b) => a.line - b.line)
       if (!files.has(file)) files.set(file, [])
-      files.get(file).push({ symbol: item.symbol || item.id, ranges, complete, label })
+      files.get(file).push({ item, symbol: item.symbol || item.id, ranges, complete, label })
     }
   }
   for (const rows of files.values()) rows.sort((a, b) =>
@@ -49,11 +59,11 @@ export function coverage(graph, table) {
   }
   const counts = { indexed: subjects.length, analyzed: 0, validated: 0, unresolved: 0, blocked: 0 }
   for (const item of subjects) {
-    if (hasAnalysis(item)) counts.analyzed++
+    if (table === 'nodes' && (item.analysisState || graph.files) ? functionState(item, graph.files) === 'completed' : hasAnalysis(item)) counts.analyzed++
     if (item.validations.some(v => isIndependent(item, v))) counts.validated++
     const unresolved = table === 'chains' ? item.relationships.some(id => unresolvedEdges.has(id)) : unresolvedNodes.has(item.id)
     if (item.status === 'unresolved' || unresolved) counts.unresolved++
-    if (item.status === 'blocked') counts.blocked++
+    if ((item.analysisState ?? item.status) === 'blocked') counts.blocked++
   }
   return counts
 }
@@ -166,20 +176,21 @@ function edgeLabel(value) {
   })
 }
 
-export function toMermaid(view) {
+export function toMermaid(view, inventory) {
   const lines = ['%% Kurapika assessment', 'flowchart LR']
   const aliases = new Map()
   const originalIds = new Map()
-  const strokes = new Map([['analyzed', '#738bb6'], ['validated', '#4e9874'], ['unresolved', '#b18a35'], ['blocked', '#be7771']])
+  const strokes = new Map([['analyzed', '#738bb6'], ['validated', '#4e9874'], ['unresolved', '#b18a35'], ['blocked', '#be7771'], ['completed', '#4e9874'], ['in_progress', '#c08b24'], ['not_started', '#89909a']])
   const usedStyles = new Set()
   view.nodes.forEach((node, index) => {
     const alias = 'n' + index
     aliases.set(node.id, alias)
     originalIds.set(alias, node.id)
     lines.push('  ' + alias + '@{ shape: rect, label: "' + nodeLabel(node.symbol || node.id) + '" }')
-    if (strokes.has(node.status)) {
-      usedStyles.add(node.status)
-      lines.push('  class ' + alias + ' s_' + node.status)
+    const status = node.kind === 'function' && (node.analysisState || inventory) ? functionState(node, inventory) : node.status
+    if (strokes.has(status)) {
+      usedStyles.add(status)
+      lines.push('  class ' + alias + ' s_' + status)
     }
   })
   view.edges.forEach((edge, index) => {

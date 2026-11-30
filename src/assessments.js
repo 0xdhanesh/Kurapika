@@ -9,7 +9,7 @@ import { stageCursor, getRunIndex, listReviews, listRuns } from './assessment-st
 import { assessmentURL, importAssessmentText, importFiles, workerRequest } from './assessment-import.js'
 import { inspectSubject } from './assessment-inspector.js'
 import { bindReviews } from './assessment-review.js'
-import { $, countLabel, narrative, options, showComparison, showCoverage } from './assessment-ui.js'
+import { showFunctionCoverage, $, countLabel, narrative, options, showComparison, showCoverage } from './assessment-ui.js'
 
 let library = []
 let run, graph, baseline
@@ -219,7 +219,7 @@ function drawGraph() {
   $('page-prev').hidden = $('page-next').hidden = !view.limited
   $('page-prev').disabled = area === 0
   $('page-next').disabled = !view.hasNext
-  compiled = toMermaid(view)
+  compiled = toMermaid(view, graph.files)
   inspector = null
   svg = ''
   $('drawing').replaceChildren()
@@ -302,6 +302,7 @@ function displayStep(event) {
     ? [event.at, event.agent, (isPagedText(event.summary) ? 'Graph updated' : event.summary) || 'Graph updated'].filter(Boolean).join(' · ')
     : (count ? 'Initial graph' : 'Imported snapshot · no replay events')
   if (isPagedText(event?.summary)) $('event-summary').append(narrative(event.summary))
+  showFunctionCoverage(graph)
   updateFacets()
   populateSubjects()
   showSubject()
@@ -360,7 +361,7 @@ async function openRun(repository, runId) {
   $('empty-library').hidden = true
   $('assessment-content').hidden = false
   for (const button of document.querySelectorAll('.assessment-tools button')) button.disabled = false
-  await setStep(current.eventCount ? 0 : cursor.count)
+  await setStep(current.files || current.eventCount ? 0 : cursor.count)
 }
 
 async function loadLibrary(preferred) {

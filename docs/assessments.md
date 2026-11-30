@@ -93,3 +93,11 @@ Choose **Human review** on a node or chain, add source references or notes, choo
 Kurapika selects and focuses a single entry in the opening timeline snapshot. You can mark known function nodes with `"entry": true`. Without markers, Kurapika looks for conventional symbols such as `main` and `_start`, then for functions with no incoming calls from other nodes. These are inferences from the imported graph, so an incomplete call graph can yield several candidates.
 
 When several functions qualify, choose one and click **Load function**, or choose **Use overview**. If calls form a cycle with no clear entry, you can pick any function. **Entry function** reopens the chooser at the current timeline step. Expand **Inspector** for the selected function’s source and evidence. Use the buttons beside **Graph assessments** to open import, coverage, filters, timeline, inspector, or comparison over the graph. Click the same button again or press Escape to close the panel.
+
+### Igris source inventory and function coverage
+
+Import the Igris assessment JSON to open its source inventory at timeline step zero. Select a file to see indexed functions in source order, source ranges, and completion records at the current step. **Show incomplete only** includes untouched, in-progress, and blocked functions. Timeline replay uses the same inventory throughout the run.
+
+Kurapika accepts the optional run fields `indexHash` and `files` (records with `path`, `outcome`, and optional `reason`). Files with partial, failed, skipped, unsupported, or unknown indexing remain visible even if they have no function rows. The coverage denominator counts indexed functions. Functions in files that could not be indexed have unknown coverage.
+
+For Igris functions, `analysisState` is authoritative. Only `completed` counts toward completed function coverage. Each `completions` record can carry the agent, result, receipt, and evidence IDs. Older imports open with a limited inventory derived from function locations.
