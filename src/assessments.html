@@ -35,6 +35,14 @@
         <label>Count<select id="coverage-kind"><option value="nodes">Functions</option><option value="chains">Chains</option></select></label>
       </div>
       <dl class="metrics" id="metrics" aria-live="polite"></dl>
+      <section id="function-coverage" aria-labelledby="function-heading">
+        <h2 id="function-heading">Indexed function coverage</h2>
+        <p id="function-total"></p>
+        <div class="scope-row"><label>Source file<select id="function-file"></select></label>
+          <label><span><input type="checkbox" id="function-incomplete"> Show incomplete only</span></label></div>
+        <p id="function-count" role="status"></p>
+        <div id="function-rows"></div>
+      </section>
     </section>
   <section popover id="tools-filters" class="tool-panel card filters" aria-labelledby="tool-filters">
       <div class="filter-grid">

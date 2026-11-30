@@ -1,6 +1,6 @@
 import { isPagedText } from './assessment-pages.js'
 import { readTextPage } from './assessment-store.js'
-import { compareGraphs, coverage } from './assessment-graph.js'
+import { compareGraphs, coverage, functionCoverage } from './assessment-graph.js'
 
 export const $ = id => document.getElementById(id)
 
@@ -102,6 +102,40 @@ export function showCoverage(graph, baseline, table) {
     return cell
   })
   $('metrics').replaceChildren(...cells)
+  $('function-coverage').hidden = table !== 'nodes'
+  if (table === 'nodes') showFunctionCoverage(graph)
+}
+
+function showFunctionCoverage(graph) {
+  const { files, total, completed } = functionCoverage(graph)
+  const select = $('function-file')
+  const filter = $('function-incomplete')
+  const keys = [...files.keys()].sort()
+  const previous = select.value
+  select.replaceChildren()
+  for (const file of keys) select.add(new Option(file || 'Source file unavailable', file))
+  if (files.has(previous)) select.value = previous
+  select.disabled = !keys.length
+  const percent = total ? ' (' + Math.round(100 * completed / total) + '%)' : ''
+  $('function-total').textContent = completed + ' of ' + countLabel(total, 'indexed function') + ' completed' + percent
+  function showFile() {
+    const rows = files.get(select.value) ?? []
+    const visible = filter.checked ? rows.filter(row => !row.complete) : rows
+    $('function-count').textContent = !total ? 'No indexed functions at this step.'
+      : !visible.length ? 'All functions in this file are complete.' : countLabel(visible.length, 'function') + ' shown'
+    const container = $('function-rows')
+    container.replaceChildren()
+    pagedList(container, visible, row => {
+      const item = element('div', undefined, 'function-row')
+      const lines = row.ranges.map(loc => loc.endLine && loc.endLine !== loc.line
+        ? loc.line + '–' + loc.endLine : String(loc.line)).join(', ')
+      item.append(element('code', row.symbol), element('span', lines ? 'L' + lines : 'Lines unavailable'),
+        element('strong', row.label))
+      container.append(item)
+    })
+  }
+  select.onchange = filter.onchange = showFile
+  showFile()
 }
 
 function diffValue(value) {

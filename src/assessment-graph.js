@@ -5,6 +5,38 @@ export function isIndependent(subject, record) {
   return Boolean(subject.agent && record.agent !== subject.agent && record.result === 'confirmed')
 }
 
+function hasAnalysis(item) {
+  return Boolean((typeof item.summary === 'string' ? item.summary.trim() : item.summary?.hasText) ||
+    ['analyzed', 'validated'].includes(item.status))
+}
+
+export function functionCoverage(graph) {
+  const files = new Map()
+  let total = 0, completed = 0
+  for (const item of graph.nodes.values()) {
+    if (item.kind !== 'function') continue
+    total++
+    const complete = !['blocked', 'in_progress'].includes(item.status) && hasAnalysis(item)
+    if (complete) completed++
+    const label = item.status === 'blocked' ? 'Blocked' : item.status === 'in_progress' ? 'In progress'
+      : complete ? 'Analysis completed' : 'No recorded analysis'
+    const byFile = new Map()
+    for (const loc of item.locations) {
+      if (!byFile.has(loc.file)) byFile.set(loc.file, [])
+      if (loc.line) byFile.get(loc.file).push(loc)
+    }
+    if (!byFile.size) byFile.set('', [])
+    for (const [file, ranges] of byFile) {
+      ranges.sort((a, b) => a.line - b.line)
+      if (!files.has(file)) files.set(file, [])
+      files.get(file).push({ symbol: item.symbol || item.id, ranges, complete, label })
+    }
+  }
+  for (const rows of files.values()) rows.sort((a, b) =>
+    (a.ranges[0]?.line ?? Infinity) - (b.ranges[0]?.line ?? Infinity) || a.symbol.localeCompare(b.symbol))
+  return { files, completed, total }
+}
+
 export function coverage(graph, table) {
   const subjects = table === 'chains' ? [...graph.chains.values()] : [...graph.nodes.values()].filter(n => n.kind === 'function')
   const unresolvedNodes = new Set()
@@ -17,7 +49,7 @@ export function coverage(graph, table) {
   }
   const counts = { indexed: subjects.length, analyzed: 0, validated: 0, unresolved: 0, blocked: 0 }
   for (const item of subjects) {
-    if ((typeof item.summary === 'string' ? item.summary.trim() : item.summary.hasText) || ['analyzed', 'validated'].includes(item.status)) counts.analyzed++
+    if (hasAnalysis(item)) counts.analyzed++
     if (item.validations.some(v => isIndependent(item, v))) counts.validated++
     const unresolved = table === 'chains' ? item.relationships.some(id => unresolvedEdges.has(id)) : unresolvedNodes.has(item.id)
     if (item.status === 'unresolved' || unresolved) counts.unresolved++

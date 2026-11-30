@@ -186,3 +186,8 @@ dialog [role=alert] { margin-bottom:8px; }
   .entry-controls .entry-function { flex-basis:150px; }
   .assessment-grid .preview { height:max(540px,calc(100dvh - 155px)); }
 }
+
+#function-coverage { margin-top:1rem; border-top:1px solid var(--line); }
+.function-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.25rem 1rem; padding:.55rem 0; }
+.function-row code { overflow-wrap:anywhere; }
+.function-row strong { grid-column:1/-1; }
