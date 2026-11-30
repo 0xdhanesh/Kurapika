@@ -107,6 +107,56 @@ Open **Assessments → Explore example** to load two runs of a catalog service. 
 
 Use **Import JSON** to open your own graphs or run bundles. Select a repository and run to see coverage, switch **Count** between functions and chains, and choose an earlier run under **Compare with** to inspect changes. To record a decision, select a node or chain, open **Human review**, choose a status, and click **Save review**. [Assessment JSON format and review guide](docs/assessments.md) · [Example with two runs](src/assessment-example.json)
 
+### Using Kurapika with Igris
+
+```text
+                         SOURCE REPOSITORY
+                                |
+                                v
+                        IGRIS indexes source
+                                |
+               +----------------+----------------+
+               |                                 |
+               v                                 v
+       What exists in scope?            What did Igris analyze?
+       Files, functions, line ranges    Per-function timeline events
+       and any indexing gaps                     |
+               |                       +---------+----------+
+               |                       |                    |
+               |                       v                    v
+               |                 Read or started     Analysis completed
+               |                 -> In progress      -> Result, agent,
+               |                                        receipt, evidence
+               |                                 |
+               +----------------+----------------+
+                                |
+                                v
+                 state/kurapika-assessment.json
+                                |
+                                |  Import into Kurapika > Assessments
+                                v
+                  STEP 0: View source inventory
+                  Pick a file and see its functions.
+                                |
+                                v
+                  REPLAY: Follow analysis progress
+                  A read leaves the completed count unchanged.
+                  A completion updates the count and shows evidence.
+                                |
+                                v
+                  FINAL STEP: Review coverage and gaps
+                                |
+             +------------------+------------------+
+             |                  |                  |
+             v                  v                  v
+         Completed          Incomplete         Indexing gaps
+         Inspect result     Show untouched,    See which files
+         and evidence.      in-progress, or    have unknown or
+                            blocked functions. partial coverage.
+```
+
+For example, if Igris indexes **10 functions**, completes analysis on **4**, reads **2** more, and leaves **4** untouched, Kurapika shows **4 of 10 completed · 6 remaining**. If another file failed to index, Kurapika lists the file and the reason separately. Its function count is unknown.
+
 ## Local processing and storage
 
 Diagram parsing and rendering happen in the browser. The application serves its Mermaid dependency from its own static assets. It has no application backend, analytics integration, or diagram upload endpoint.
